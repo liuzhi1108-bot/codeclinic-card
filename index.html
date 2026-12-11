@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeClinic — AI App Debugging &amp; Deployment Rescue</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --border: #232b3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --accent-soft: rgba(63, 185, 80, 0.14);
+      --blue: #58a6ff;
+      --amber: #d29922;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px 72px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 44px;
+      gap: 12px;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .lang-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--blue); }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 660px;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #07120a;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--blue); }
+    h2 {
+      font-size: 14px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .price {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .step-num {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .step p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .stack {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 44px;
+    }
+    .contact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .contact-box h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .contact-box p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .contact-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .contact-list a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .contact-list a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    [data-lang="zh"] { display: none; }
+    body.zh [data-lang="en"] { display: none; }
+    body.zh [data-lang="zh"] { display: block; }
+    body.zh span[data-lang="zh"], body.zh a[data-lang="zh"] { display: inline-flex; }
+    span[data-lang="en"], a[data-lang="en"] { display: inline-flex; }
+    body.zh span[data-lang="en"], body.zh a[data-lang="en"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="dot"></span> codeclinic</div>
+      <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
+    </header>
+
+    <section>
+      <div class="badge" data-lang="en">AVAILABLE FOR FAST BUG RESCUE &middot; 24&ndash;48H TURNAROUND</div>
+      <div class="badge" data-lang="zh">接单中 &middot; 24&ndash;48 小时急诊交付</div>
+
+      <h1 data-lang="en">Fix broken AI-built apps &amp; get them deployed cleanly.</h1>
+      <h1 data-lang="zh">专修 AI 生成代码报错、部署失败与支付登录卡点。</h1>
+
+      <p class="lead" data-lang="en">
+        Stuck in a Cursor, Lovable, Bolt, or Replit loop? I debug production blockers &mdash; failed Vercel deploys, broken Stripe webhooks, Supabase RLS lockouts, and Auth bugs &mdash; for a clear fixed price.
+      </p>
+      <p class="lead" data-lang="zh">
+        Cursor / Lovable / Bolt / Replit 生成的项目跑不起来？专攻 Vercel 部署报错、Stripe 支付与 Webhook 故障、Supabase RLS 权限锁死及登录认证排障，先定位后报价，修好再结算。
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#contact" data-lang="en">Send Your Error Log</a>
+        <a class="btn btn-primary" href="#contact" data-lang="zh">发报错日志免费初诊</a>
+        <a class="btn btn-ghost" href="#services" data-lang="en">See Fixed Prices</a>
+        <a class="btn btn-ghost" href="#services" data-lang="zh">查看明码报价</a>
+      </div>
+    </section>
+
+    <section id="services">
+      <h2 data-lang="en">Fixed-Scope Rescue Services</h2>
+      <h2 data-lang="zh">急诊服务与明码报价</h2>
+
+      <div class="grid">
+        <div class="card">
+          <div>
+            <h3 data-lang="en">1. Deployment &amp; Build Rescue</h3>
+            <h3 data-lang="zh">1. 部署失败与构建报错专修</h3>
+            <p data-lang="en">Vercel, Netlify, Cloudflare, or Docker build failures, env var mismatches, CORS errors, and production 500s.</p>
+            <p data-lang="zh">Vercel / Cloudflare / Docker 构建失败、环境变量错配、CORS 跨域与线上 500 报错排查修复。</p>
+          </div>
+          <div class="price" data-lang="en">$49 &ndash; $79 &middot; 24h</div>
+          <div class="price" data-lang="zh">&yen;299 &ndash; &yen;499 &middot; 24 小时</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3 data-lang="en">2. Auth, Stripe &amp; Database Fix</h3>
+            <h3 data-lang="zh">2. 登录认证、Stripe 与数据库排障</h3>
+            <p data-lang="en">Supabase Auth/RLS lockouts, NextAuth/Clerk redirect loops, Stripe Checkout &amp; webhook signature or credit sync bugs.</p>
+            <p data-lang="zh">Supabase Auth/RLS 权限锁死、OAuth 回调死循环、Stripe Checkout 与 Webhook 验签/额度同步故障。</p>
+          </div>
+          <div class="price" data-lang="en">$69 &ndash; $129 &middot; 24&ndash;48h</div>
+          <div class="price" data-lang="zh">&yen;499 &ndash; &yen;899 &middot; 24&ndash;48 小时</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3 data-lang="en">3. Stuck AI Loop &amp; Custom MCP</h3>
+            <h3 data-lang="zh">3. AI 代码死循环解套 &amp; MCP 定制</h3>
+            <p data-lang="en">Untangle broken Cursor/Lovable/Bolt codebases, stabilize API integrations, or wire up a clean custom MCP server.</p>
+            <p data-lang="zh">清理 Cursor/Lovable/Bolt 反复改坏的逻辑、打通第三方 API 联调，或从零定制可用 MCP 工具服务。</p>
+          </div>
+          <div class="price" data-lang="en">$79 &ndash; $149 &middot; 48h</div>
+          <div class="price" data-lang="zh">&yen;599 &ndash; &yen;999 &middot; 48 小时</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-lang="en">How It Works</h2>
+      <h2 data-lang="zh">合作流程</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <p data-lang="en">Share the error log, stack, and symptom (no repo access needed for initial triage).</p>
+          <p data-lang="zh">发我报错截图/日志和复现步骤（初诊不需要给仓库权限）。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <p data-lang="en">Get an honest root-cause check &amp; exact fixed quote before any work starts.</p>
+          <p data-lang="zh">10 分钟内确认能不能修，给明确一口价；超出能力直接说不接。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <p data-lang="en">Receive a clean PR or live fix + short explanation of what broke and how to prevent it.</p>
+          <p data-lang="zh">提交干净 PR 或远程修通，附简明根因说明，验收通过后再结算。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-lang="en">Core Stack</h2>
+      <h2 data-lang="zh">常用技术栈</h2>
+      <div class="stack">
+        Next.js &middot; React &middot; TypeScript &middot; Node.js &middot; Python &middot; Supabase &middot; PostgreSQL &middot; Stripe &middot; Vercel &middot; Cloudflare &middot; Docker &middot; MCP
+      </div>
+    </section>
+
+    <section id="contact" class="contact-box">
+      <h3 data-lang="en">Start a Rescue Request</h3>
+      <h3 data-lang="zh">联系急诊</h3>
+      <p data-lang="en">Include your stack, the exact error message, and what you already tried. I reply within a few hours.</p>
+      <p data-lang="zh">请附技术栈、完整报错信息和你已经试过的排查，一般几小时内回复。</p>
+      <ul class="contact-list">
+        <li>Email: <a href="mailto:dageniupia@gmail.com">dageniupia@gmail.com</a></li>
+        <li>GitHub: <a href="https://github.com/liuzhi1108-bot" target="_blank" rel="noopener">github.com/liuzhi1108-bot</a></li>
+        <li>Payment: PayPal / Wise / 微信 / 支付宝</li>
+      </ul>
+    </section>
+
+    <footer>
+      Honest scope gate &mdash; if a bug is outside my stack or not worth paying to fix, I will tell you upfront.
+    </footer>
+  </div>
+
+  <script>
+    const btn = document.getElementById('langToggle');
+    btn.addEventListener('click', () => {
+      document.body.classList.toggle('zh');
+    });
+  </script>
+</body>
+</html>
