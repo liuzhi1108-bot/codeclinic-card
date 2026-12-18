@@ -185,6 +185,42 @@
       padding: 16px 20px;
       margin-bottom: 44px;
     }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .tool-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 6px;
+    }
+    .intake-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: #07120a;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 99;
+    }
     .contact-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -221,9 +257,9 @@
     [data-lang="zh"] { display: none; }
     body.zh [data-lang="en"] { display: none; }
     body.zh [data-lang="zh"] { display: block; }
-    body.zh span[data-lang="zh"], body.zh a[data-lang="zh"] { display: inline-flex; }
-    span[data-lang="en"], a[data-lang="en"] { display: inline-flex; }
-    body.zh span[data-lang="en"], body.zh a[data-lang="en"] { display: none; }
+    body.zh span[data-lang="zh"], body.zh a[data-lang="zh"], body.zh button[data-lang="zh"] { display: inline-flex; }
+    span[data-lang="en"], a[data-lang="en"], button[data-lang="en"] { display: inline-flex; }
+    body.zh span[data-lang="en"], body.zh a[data-lang="en"], body.zh button[data-lang="en"] { display: none; }
   </style>
 </head>
 <body>
@@ -318,10 +354,44 @@
     </section>
 
     <section>
+      <h2 data-lang="en">Free Self-Check Tools &amp; Open-Source Proof</h2>
+      <h2 data-lang="zh">免费自检工具 &amp; 开源作品</h2>
+      <div class="tool-grid">
+        <div class="card">
+          <div>
+            <h3 data-lang="en">mcp-doctor &mdash; Browser &amp; CLI Diagnostics</h3>
+            <h3 data-lang="zh">mcp-doctor &mdash; MCP 配置浏览器/CLI 体检工具</h3>
+            <p data-lang="en">Stuck on a broken Cursor, Claude Desktop, or VS Code MCP server? Paste your config in the zero-install offline playground first (100% client-side).</p>
+            <p data-lang="zh">Cursor / Claude Desktop / VS Code 的 MCP 跑不通？先用零安装浏览器端体检页免费自查（100% 本地运行，不上传密钥）。</p>
+          </div>
+          <div class="tool-links">
+            <a class="btn btn-primary btn-sm" href="https://liuzhi1108-bot.github.io/mcp-doctor/" target="_blank" rel="noopener" data-lang="en">Try Browser Playground</a>
+            <a class="btn btn-primary btn-sm" href="https://liuzhi1108-bot.github.io/mcp-doctor/" target="_blank" rel="noopener" data-lang="zh">打开在线体检页</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/liuzhi1108-bot/mcp-doctor" target="_blank" rel="noopener">GitHub CLI</a>
+            <a class="btn btn-ghost btn-sm" href="https://dagenuity.gumroad.com/l/jpmdx" target="_blank" rel="noopener">Pro (--fix / --sync)</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3 data-lang="en">Free MCP Troubleshooting Cheat Sheet ($0)</h3>
+            <h3 data-lang="zh">免费 MCP 排障速查表（$0 随喜）</h3>
+            <p data-lang="en">Covers the 8 most common silent MCP traps, the 60/64/128-char tool silent-drop formula, and exact client config paths (PDF + Markdown).</p>
+            <p data-lang="zh">汇总 8 大高频静默坑位、60/64/128 字符工具丢弃公式与四大客户端配置文件路径（PDF + Markdown）。</p>
+          </div>
+          <div class="tool-links">
+            <a class="btn btn-ghost btn-sm" href="https://dagenuity.gumroad.com/l/rzjkeu" target="_blank" rel="noopener" data-lang="en">Download Free Cheat Sheet &rarr;</a>
+            <a class="btn btn-ghost btn-sm" href="https://dagenuity.gumroad.com/l/rzjkeu" target="_blank" rel="noopener" data-lang="zh">免费获取速查表 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
       <h2 data-lang="en">Core Stack</h2>
       <h2 data-lang="zh">常用技术栈</h2>
       <div class="stack">
-        Next.js &middot; React &middot; TypeScript &middot; Node.js &middot; Python &middot; Supabase &middot; PostgreSQL &middot; Stripe &middot; Vercel &middot; Cloudflare &middot; Docker &middot; MCP
+        Next.js &middot; React &middot; TypeScript &middot; Node.js &middot; Python &middot; Rust &middot; Supabase &middot; PostgreSQL &middot; Stripe &middot; Vercel &middot; Cloudflare &middot; Docker &middot; MCP
       </div>
     </section>
 
@@ -330,6 +400,12 @@
       <h3 data-lang="zh">联系急诊</h3>
       <p data-lang="en">Include your stack, the exact error message, and what you already tried. I reply within a few hours.</p>
       <p data-lang="zh">请附技术栈、完整报错信息和你已经试过的排查，一般几小时内回复。</p>
+      <div class="intake-actions">
+        <a class="btn btn-primary btn-sm" href="mailto:dageniupia@gmail.com?subject=%5BCodeClinic%20Rescue%5D%20Brief%20issue%20summary&body=Stack%3A%20%0AExact%20error%20log%3A%20%0AWhat%20I%20already%20tried%3A%20%0ADeadline%20%2F%20URL%20(optional)%3A%20" data-lang="en">Email Pre-filled Template</a>
+        <a class="btn btn-primary btn-sm" href="mailto:dageniupia@gmail.com?subject=%5B%E4%BB%A3%E7%A0%81%E6%80%A5%E8%AF%8A%E5%AE%A4%5D%20%E9%97%AE%E9%A2%98%E7%AE%80%E8%BF%B0&body=%E6%8A%80%E6%9C%AF%E6%A0%88%EF%BC%9A%0A%E5%AE%8C%E6%95%B4%E6%8A%A5%E9%94%99%E6%97%A5%E5%BF%97%EF%BC%9A%0A%E5%B7%B2%E5%B0%9D%E8%AF%95%E8%BF%87%E7%9A%84%E6%8E%92%E6%9F%A5%EF%BC%9A%0A%E6%9C%9F%E6%9C%9B%E4%BA%A4%E4%BB%98%E6%97%B6%E9%97%B4%EF%BC%9A" data-lang="zh">打开预填邮件模板</a>
+        <button class="btn btn-ghost btn-sm" id="copyTplBtn" type="button" data-lang="en">Copy 4-Line Triage Template</button>
+        <button class="btn btn-ghost btn-sm" id="copyTplBtnZh" type="button" data-lang="zh">复制 4 行初诊模板</button>
+      </div>
       <ul class="contact-list">
         <li>Email: <a href="mailto:dageniupia@gmail.com">dageniupia@gmail.com</a></li>
         <li>GitHub: <a href="https://github.com/liuzhi1108-bot" target="_blank" rel="noopener">github.com/liuzhi1108-bot</a></li>
@@ -341,11 +417,42 @@
       Honest scope gate &mdash; if a bug is outside my stack or not worth paying to fix, I will tell you upfront.
     </footer>
   </div>
+  <div class="toast" id="toast"></div>
 
   <script>
     const btn = document.getElementById('langToggle');
     btn.addEventListener('click', () => {
       document.body.classList.toggle('zh');
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2200);
+    }
+
+    const tplEn = [
+      'Stack: (e.g. Next.js + Supabase + Stripe on Vercel)',
+      'Exact error log / screenshot summary:',
+      'What I already tried:',
+      'Desired turnaround / live URL (optional):'
+    ].join('\n');
+
+    const tplZh = [
+      '技术栈：（如 Next.js / Python / Supabase / Vercel / MCP）',
+      '完整报错信息或现象：',
+      '已经尝试过的排查：',
+      '期望交付时间 / 线上链接（选填）：'
+    ].join('\n');
+
+    document.getElementById('copyTplBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(tplEn);
+      showToast('Copied triage template');
+    });
+    document.getElementById('copyTplBtnZh').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(tplZh);
+      showToast('已复制 4 行初诊模板');
     });
   </script>
 </body>
