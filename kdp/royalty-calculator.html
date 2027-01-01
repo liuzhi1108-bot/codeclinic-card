@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDP Paperback Royalty Calculator (60% − Printing Cost)</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#1a1a1a;line-height:1.5}
+  h1{font-size:1.4rem} label{display:block;margin:.8rem 0 .25rem;font-weight:600}
+  input,select{font-size:1rem;padding:.45rem;width:100%;box-sizing:border-box}
+  .out{background:#f4f6f8;border:1px solid #d8dee4;border-radius:8px;padding:1rem;margin-top:1.2rem}
+  .out b{font-size:1.15rem} .note{color:#555;font-size:.88rem}
+  .warn{background:#fff4e0;border:1px solid #e0a83c;border-radius:8px;padding:.8rem 1rem;margin-top:1rem}
+  footer{margin-top:2rem;border-top:1px solid #ddd;padding-top:1rem;font-size:.88rem;color:#444}
+  a{color:#0b5cad}
+</style>
+</head>
+<body>
+<h1>KDP Paperback Royalty Calculator</h1>
+<p>KDP's paperback royalty formula is official: <strong>royalty = 60% of list price − printing cost</strong>.
+The printing-cost rates below are <strong>estimates</strong> (US marketplace ballparks, editable) —
+Amazon does not publish them in the help pages this tool is built from, so check the exact figure in
+KDP's own calculator before you price a book.</p>
+
+<label for="price">List price (USD)</label>
+<input id="price" type="number" min="0" step="0.01" value="9.99">
+
+<label for="pages">Page count (24–828; KDP rounds odd counts up to even)</label>
+<input id="pages" type="number" min="24" max="828" step="1" value="100">
+
+<label for="ink">Ink &amp; paper</label>
+<select id="ink">
+  <option value="bw">Black &amp; white (white or cream paper)</option>
+  <option value="standard-color">Standard color (white paper)</option>
+  <option value="premium-color">Premium color (white paper)</option>
+</select>
+
+<label for="fixed">Estimated fixed printing cost per book (USD) — ESTIMATE, editable</label>
+<input id="fixed" type="number" min="0" step="0.01" value="1.00">
+
+<label for="perpage">Estimated per-page printing cost (USD) — ESTIMATE, editable</label>
+<input id="perpage" type="number" min="0" step="0.001" value="0.012">
+
+<div class="out" id="result"></div>
+<div id="warnbox"></div>
+
+<p class="note">Trim size for this calculator: 8.5 × 11 in (a KDP “large trim size,” which is why
+per-page estimates run higher than small-trim books). Royalty can never go below $0 — if the
+printing-cost estimate exceeds 60% of your price, KDP's minimum list price rule means the book
+cannot be priced that low; the break-even price below shows the floor.</p>
+
+<footer>
+  <p>Building books with AI? KDP requires you to disclose AI-generated cover and interior
+  images when you publish — we build that disclosure step into every pack we make.</p>
+  <p>Want the book itself done for you?
+  <a href="https://dagenuity.gumroad.com/l/qtczkw">Valentine Coloring Book Pack — $24</a> ·
+  <a href="https://dagenuity.gumroad.com/l/gbbjpq">Large-Print Winter Coloring Book Pack — $24</a></p>
+</footer>
+
+<script>
+// ESTIMATES ONLY (not in KDP's published help-page spec): editable defaults per ink type.
+var ESTIMATES = {
+  "bw":             { fixed: 1.00, perPage: 0.012 },
+  "standard-color": { fixed: 1.00, perPage: 0.065 },
+  "premium-color":  { fixed: 1.00, perPage: 0.099 }
+};
+
+function calcRoyalty(priceRaw, pagesRaw, fixedRaw, perPageRaw) {
+  var price = Number(priceRaw), pages = Math.floor(Number(pagesRaw));
+  var fixed = Number(fixedRaw), perPage = Number(perPageRaw);
+  if (!isFinite(price) || price < 0) return { error: "Enter a valid list price." };
+  if (!isFinite(pages) || pages < 24 || pages > 828) return { error: "Enter a page count between 24 and 828." };
+  if (!isFinite(fixed) || !isFinite(perPage) || fixed < 0 || perPage < 0) return { error: "Enter valid printing-cost estimates." };
+  if (pages % 2 === 1) pages += 1; // KDP rounds up to an even page count
+  var printCost = fixed + perPage * pages;
+  var gross = 0.60 * price;
+  var royalty = Math.max(0, gross - printCost);
+  return { pages: pages, printCost: printCost, gross: gross, royalty: royalty,
+           breakeven: printCost / 0.60, belowFloor: gross < printCost };
+}
+
+function money(x) { return "$" + x.toFixed(2); }
+function applyEstimate() {
+  var e = ESTIMATES[document.getElementById('ink').value];
+  document.getElementById('fixed').value = e.fixed.toFixed(2);
+  document.getElementById('perpage').value = e.perPage.toFixed(3);
+}
+function render() {
+  var r = calcRoyalty(document.getElementById('price').value,
+                      document.getElementById('pages').value,
+                      document.getElementById('fixed').value,
+                      document.getElementById('perpage').value);
+  var el = document.getElementById('result'), w = document.getElementById('warnbox');
+  if (r.error) { el.innerHTML = "<b>" + r.error + "</b>"; w.innerHTML = ""; return; }
+  el.innerHTML =
+    "Effective page count: <b>" + r.pages + "</b><br>" +
+    "Estimated printing cost per book: <b>" + money(r.printCost) + "</b> (estimate)<br>" +
+    "60% of list price: <b>" + money(r.gross) + "</b><br>" +
+    "You earn per book sold: <b>" + money(r.royalty) + "</b>";
+  w.innerHTML = r.belowFloor
+    ? "<div class='warn'><b>Below the floor:</b> at this price the estimated printing cost eats the whole 60%. " +
+      "Break-even list price ≈ <b>" + money(r.breakeven) + "</b> — price at or above that (KDP enforces a minimum list price).</div>"
+    : "";
+}
+document.getElementById('ink').addEventListener("input", function(){ applyEstimate(); render(); });
+["price","pages","fixed","perpage"].forEach(function(id){ document.getElementById(id).addEventListener("input", render); });
+render();
+</script>
+</body>
+</html>

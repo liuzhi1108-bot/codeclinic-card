@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDP Spine Width &amp; Full Cover Size Calculator (8.5 × 11 in Paperback)</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#1a1a1a;line-height:1.5}
+  h1{font-size:1.4rem} label{display:block;margin:.8rem 0 .25rem;font-weight:600}
+  input,select{font-size:1rem;padding:.45rem;width:100%;box-sizing:border-box}
+  .out{background:#f4f6f8;border:1px solid #d8dee4;border-radius:8px;padding:1rem;margin-top:1.2rem}
+  .out b{font-size:1.15rem} .note{color:#555;font-size:.88rem}
+  footer{margin-top:2rem;border-top:1px solid #ddd;padding-top:1rem;font-size:.88rem;color:#444}
+  a{color:#0b5cad}
+</style>
+</head>
+<body>
+<h1>KDP Spine Width &amp; Full Cover Size Calculator</h1>
+<p>For an <strong>8.5 × 11 in paperback with bleed</strong>. Spine factors and cover
+formulas are Amazon KDP's official published values (KDP “Create a Paperback Cover” help page).</p>
+
+<label for="pages">Page count (24–828; KDP rounds odd counts up to even)</label>
+<input id="pages" type="number" min="24" max="828" step="1" value="100">
+
+<label for="inkpaper">Ink &amp; paper</label>
+<select id="inkpaper">
+  <option value="bw-white">Black &amp; white — white paper</option>
+  <option value="bw-cream">Black &amp; white — cream paper</option>
+  <option value="standard-color">Standard color — white paper</option>
+  <option value="premium-color">Premium color — white paper</option>
+</select>
+
+<label for="binding">Binding</label>
+<select id="binding">
+  <option value="paperback">Paperback</option>
+  <option value="hardcover">Hardcover (case laminate)</option>
+</select>
+
+<div class="out" id="result"></div>
+
+<p class="note">Formulas used — spine width = page count × per-page factor
+(B&amp;W white 0.002252 in · B&amp;W cream 0.0025 in · standard color 0.002252 in · premium color 0.002347 in);
+full cover width = 0.125 bleed + 8.5 back + spine + 8.5 front + 0.125 bleed;
+full cover height = 0.125 + 11 + 0.125 = 11.25 in. Spine text needs at least 79 pages.</p>
+
+<footer>
+  <p>Building books with AI? KDP requires you to disclose AI-generated cover and interior
+  images when you publish — we build that disclosure step into every pack we make.</p>
+  <p>Done calculating? Get a print-ready pack instead:
+  <a href="https://dagenuity.gumroad.com/l/qtczkw">Valentine Coloring Book Pack — $24</a> ·
+  <a href="https://dagenuity.gumroad.com/l/gbbjpq">Large-Print Winter Coloring Book Pack — $24</a></p>
+</footer>
+
+<script>
+// KDP official spine factors, inches per page (SPEC rows 14-17)
+var FACTORS = {
+  "bw-white": 0.002252,
+  "bw-cream": 0.0025,
+  "standard-color": 0.002252,
+  "premium-color": 0.002347
+};
+var TRIM_W = 8.5, TRIM_H = 11, BLEED = 0.125;
+
+function calcSpine(pagesRaw, inkpaper, binding) {
+  var pages = Math.floor(Number(pagesRaw));
+  if (!isFinite(pages) || pages < 24 || pages > 828) return { error: "Enter a page count between 24 and 828." };
+  if (pages % 2 === 1) pages += 1; // KDP rounds up to an even page count
+  if (binding === "hardcover") return { hardcover: true, pages: pages };
+  var spine = pages * FACTORS[inkpaper];
+  var coverW = BLEED + TRIM_W + spine + TRIM_W + BLEED;
+  var coverH = BLEED + TRIM_H + BLEED;
+  return { pages: pages, spine: spine, coverW: coverW, coverH: coverH, spineText: pages >= 79 };
+}
+
+function fmt(x, d) { return x.toFixed(d); }
+function render() {
+  var r = calcSpine(document.getElementById('pages').value,
+                    document.getElementById('inkpaper').value,
+                    document.getElementById('binding').value);
+  var el = document.getElementById('result');
+  if (r.error) { el.innerHTML = "<b>" + r.error + "</b>"; return; }
+  if (r.hardcover) {
+    el.innerHTML = "<b>Hardcover:</b> KDP sizes case-laminate hardcover spines from its own " +
+      "cover template, and the verified factor table behind this page covers paperback only — " +
+      "we won't guess a number. Download the exact template from KDP's official Cover Calculator " +
+      "for your page count (" + r.pages + " pp after even-rounding).";
+    return;
+  }
+  el.innerHTML =
+    "Effective page count: <b>" + r.pages + "</b><br>" +
+    "Spine width: <b>" + fmt(r.spine, 4) + " in</b> (" + fmt(r.spine * 25.4, 2) + " mm)<br>" +
+    "Full cover size (back + spine + front, with bleed): <b>" + fmt(r.coverW, 4) + " × " + fmt(r.coverH, 2) + " in</b> " +
+    "(" + fmt(r.coverW * 25.4, 1) + " × " + fmt(r.coverH * 25.4, 1) + " mm)<br>" +
+    "Spine text: <b>" + (r.spineText ? "allowed (≥ 79 pages); keep ≥ 0.0625 in clear on each side of the spine text" : "not available under 79 pages") + "</b>";
+}
+["pages","inkpaper","binding"].forEach(function(id){ document.getElementById(id).addEventListener("input", render); });
+render();
+</script>
+</body>
+</html>
